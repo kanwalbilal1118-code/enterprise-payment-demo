@@ -1,0 +1,64 @@
+# Copy into the TARGET public repository at .github/workflows/neurosym-pr.yml.
+# Report-only pilot. The PR can modify this workflow; do not require this check for merge yet.
+name: NeuroSym PR assurance (report only)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: neurosym-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  assurance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout trusted engine
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: kanwalbilal1118-code/neuro-symbolic-pr-verifier
+          ref: bc2b75c613ada0bcc97211a5993bb75b8bf589df
+          path: engine
+          persist-credentials: false
+      - name: Checkout target base only
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: target
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Fetch proposed Git objects without checking them out
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          ENGINE_SHA: bc2b75c613ada0bcc97211a5993bb75b8bf589df
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ && "$PR_HEAD" =~ ^[0-9a-f]{40}$ && "$ENGINE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test "$(git -C engine rev-parse HEAD)" = "$ENGINE_SHA"
+          git -C target fetch --no-tags origin "refs/pull/$PR_NUMBER/head"
+          test "$(git -C target rev-parse FETCH_HEAD)" = "$PR_HEAD"
+      - name: Install trusted verifier dependencies
+        working-directory: engine
+        run: python -m pip install -r integrations/github/requirements-ci.txt
+      - name: Run exact-head requirement checks
+        working-directory: engine
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          TARGET_REPOSITORY: ${{ github.repository }}
+        run: |
+          python -m src.assurance pr --repo ../target --base "$BASE_SHA" --head "$HEAD_SHA" --expected-repository "$TARGET_REPOSITORY" --report ../neurosym-report.json --summary ../neurosym-summary.md
+          cat ../neurosym-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: neurosym-pr-evidence
+          path: |
+            neurosym-report.json
+            neurosym-summary.md
+          if-no-files-found: warn
+          retention-days: 7

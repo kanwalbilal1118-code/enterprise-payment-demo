@@ -1,0 +1,1 @@
+REQ-001 [calculate_bonus_pay]: The system shall accept integer-annotated inputs salary and bonus. When salary >= 100, it shall return salary + 2 * bonus. When salary < 100, it shall return salary + bonus.
