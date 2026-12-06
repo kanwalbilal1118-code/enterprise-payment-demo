@@ -1,0 +1,125 @@
+{
+  "schema": "neurosym-contracts/v1",
+  "repository": "https://github.com/kanwalbilal1118-code/enterprise-payment-demo",
+  "approval_commit": "19c9c9f41320c4ace902ba3aa3ab8671ec34bac3",
+  "srs_sha256": "a2be2b03e204d8773cf0c92e6a62f173bac12b345cea71e15ba1e92f69f4f295",
+  "srs_path": "srs.txt",
+  "contracts": [
+    {
+      "requirement_id": "REQ-001",
+      "requirement": "The system shall accept integer-annotated inputs salary and bonus. When salary >= 100, it shall return salary + 2 * bonus. When salary < 100, it shall return salary + bonus.",
+      "path": "payment_service.py",
+      "function": "calculate_bonus_pay",
+      "specification": {
+        "requirement_id": "REQ-001",
+        "target_function": "calculate_bonus_pay",
+        "return_type": "int",
+        "input_types": {
+          "salary": "int",
+          "bonus": "int"
+        },
+        "preconditions": [],
+        "postconditions": [
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "not",
+                "args": [
+                  {
+                    "op": "ge",
+                    "args": [
+                      {
+                        "var": "salary"
+                      },
+                      {
+                        "int": 100
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "result"
+                  },
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "var": "salary"
+                      },
+                      {
+                        "op": "mul_const",
+                        "args": [
+                          {
+                            "int": 2
+                          },
+                          {
+                            "var": "bonus"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "or",
+            "args": [
+              {
+                "op": "not",
+                "args": [
+                  {
+                    "op": "lt",
+                    "args": [
+                      {
+                        "var": "salary"
+                      },
+                      {
+                        "int": 100
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "eq",
+                "args": [
+                  {
+                    "var": "result"
+                  },
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "var": "salary"
+                      },
+                      {
+                        "var": "bonus"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "assumptions": [
+          "This is an explicitly compiled SRS rule, not an LLM-generated interpretation.",
+          "Review and correct every condition before approval; the heuristic may not capture the stated business intent."
+        ]
+      },
+      "spec_sha256": "b61bdb5115e0347bb6aee7fc7787c6a5314440917c50082180f20259effd9685",
+      "approved_source_sha256": "efff0098b3da817e20a678c0fb7de350f587f303e7ab3a4a92f5485cdff608c0",
+      "approval_id": "608632f9-e936-4c95-8afa-f4f34bd73574",
+      "approval_version": 1,
+      "approved_at": "2026-12-05T15:41:45.240309+00:00"
+    }
+  ],
+  "pending": []
+}
