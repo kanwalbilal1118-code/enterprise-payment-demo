@@ -20,6 +20,7 @@ jobs:
           repository: kanwalbilal1118-code/neuro-symbolic-pr-verifier
           ref: bc2b75c613ada0bcc97211a5993bb75b8bf589df
           path: engine
+          token: ${{ secrets.NEUROSYM_ENGINE_TOKEN }}
           persist-credentials: false
       - name: Checkout target base only
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
