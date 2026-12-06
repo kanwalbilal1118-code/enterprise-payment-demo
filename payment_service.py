@@ -24,3 +24,5 @@ def calculate_bonus_pay(salary: int, bonus: int) -> int:
         return salary + 2 * bonus
     else:
         return salary + bonus
+
+
