@@ -14,14 +14,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout trusted engine
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: kanwalbilal1118-code/neuro-symbolic-pr-verifier
-          ref: bc2b75c613ada0bcc97211a5993bb75b8bf589df
-          path: engine
-          token: ${{ secrets.NEUROSYM_ENGINE_TOKEN }}
-          persist-credentials: false
+      - name: Checkout trusted engine without submodules
+        env:
+          ENGINE_TOKEN: ${{ secrets.NEUROSYM_ENGINE_TOKEN }}
+          ENGINE_SHA: bc2b75c613ada0bcc97211a5993bb75b8bf589df
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$ENGINE_TOKEN" || { echo "Missing NEUROSYM_ENGINE_TOKEN secret"; exit 1; }
+          git init -q engine
+          git -C engine remote add origin https://github.com/kanwalbilal1118-code/neuro-symbolic-pr-verifier.git
+          auth=$(printf 'x-access-token:%s' "$ENGINE_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git -C engine fetch --no-tags --depth=1 --no-recurse-submodules origin "$ENGINE_SHA"
+          unset auth ENGINE_TOKEN
+          git -C engine checkout --detach --no-recurse-submodules "$ENGINE_SHA"
+          test "$(git -C engine rev-parse HEAD)" = "$ENGINE_SHA"
       - name: Checkout target base only
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
