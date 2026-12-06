@@ -20,7 +20,7 @@ def process_safe_withdrawal(balance: int, withdrawal: int) -> int:
 
 
 def calculate_bonus_pay(salary: int, bonus: int) -> int:
-    if salary > 100:
+    if salary >= 100:
         return salary + 2 * bonus
     else:
         return salary + bonus
